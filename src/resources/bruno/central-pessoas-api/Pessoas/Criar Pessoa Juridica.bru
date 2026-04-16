@@ -1,0 +1,38 @@
+meta {
+  name: Criar Pessoa Juridica
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/pessoas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tipo": "juridica",
+    "nome": "{{pessoaJuridicaNome}}",
+    "cnpj": "{{pessoaJuridicaCnpj}}"
+  }
+}
+
+tests {
+  test("deve criar pessoa juridica", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+    expect(res.getBody()).to.have.property("tipo", "juridica");
+  });
+
+  const body = res.getBody();
+  bru.setVar("pessoaJuridicaId", body.id);
+}

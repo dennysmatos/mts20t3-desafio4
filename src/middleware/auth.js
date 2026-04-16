@@ -1,6 +1,5 @@
 const jwt = require("jsonwebtoken");
-
-const SECRET = process.env.JWT_SECRET || "dev-secret-admin-token";
+const { JWT_SECRET } = require("../config/auth");
 
 function requireAdmin(req, res, next) {
   const authHeader = req.headers["authorization"] || "";
@@ -11,7 +10,7 @@ function requireAdmin(req, res, next) {
       .json({ error: "cabeçalho de autorização ausente ou inválido" });
   const token = match[1];
   try {
-    const payload = jwt.verify(token, SECRET);
+    const payload = jwt.verify(token, JWT_SECRET);
     if (payload.role !== "admin")
       return res.status(403).json({ error: "proibido" });
     req.user = payload;

@@ -1,0 +1,39 @@
+meta {
+  name: Criar Pessoa Fisica
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/pessoas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tipo": "fisica",
+    "nome": "{{pessoaFisicaNome}}",
+    "cpf": "{{pessoaFisicaCpf}}",
+    "email": "{{pessoaFisicaEmail}}"
+  }
+}
+
+tests {
+  test("deve criar pessoa fisica", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody()).to.have.property("id");
+    expect(res.getBody()).to.have.property("tipo", "fisica");
+  });
+
+  const body = res.getBody();
+  bru.setVar("pessoaFisicaId", body.id);
+}

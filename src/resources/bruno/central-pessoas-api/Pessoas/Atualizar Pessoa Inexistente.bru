@@ -1,0 +1,32 @@
+meta {
+  name: Atualizar Pessoa Inexistente
+  type: http
+  seq: 15
+}
+
+put {
+  url: {{baseUrl}}/pessoas/id-inexistente
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Nao Deve Atualizar"
+  }
+}
+
+tests {
+  test("deve retornar 404 ao atualizar pessoa inexistente", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody()).to.have.property("error", "não encontrado");
+  });
+}

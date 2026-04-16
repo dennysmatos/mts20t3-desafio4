@@ -1,0 +1,23 @@
+meta {
+  name: Buscar Pessoa Por Id
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/pessoas/{{pessoaFisicaId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("deve retornar a pessoa criada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property("id", bru.getVar("pessoaFisicaId"));
+    expect(res.getBody()).to.have.property("cpf", bru.getEnvVar("pessoaFisicaCpf"));
+  });
+}

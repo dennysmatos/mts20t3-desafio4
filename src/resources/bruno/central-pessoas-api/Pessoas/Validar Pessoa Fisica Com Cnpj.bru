@@ -1,0 +1,38 @@
+meta {
+  name: Validar Pessoa Fisica Com Cnpj
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/pessoas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tipo": "fisica",
+    "nome": "Pessoa Fisica Invalida",
+    "cpf": "{{pessoaFisicaCpf}}",
+    "cnpj": "{{pessoaJuridicaCnpj}}"
+  }
+}
+
+tests {
+  test("deve recusar cnpj para pessoa fisica", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property(
+      "error",
+      "cnpj não deve ser informado para pessoa física",
+    );
+  });
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Validar Tipo Invalido
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/pessoas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tipo": "alien",
+    "nome": "Tipo Invalido"
+  }
+}
+
+tests {
+  test("deve recusar tipo de pessoa invalido", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("error", "tipo de pessoa inválido");
+  });
+}

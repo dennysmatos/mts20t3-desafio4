@@ -1,0 +1,21 @@
+meta {
+  name: Excluir Pessoa
+  type: http
+  seq: 16
+}
+
+delete {
+  url: {{baseUrl}}/pessoas/{{pessoaFisicaId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("deve excluir pessoa existente", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

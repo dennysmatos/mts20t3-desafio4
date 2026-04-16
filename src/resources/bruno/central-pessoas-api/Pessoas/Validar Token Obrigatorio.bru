@@ -1,0 +1,21 @@
+meta {
+  name: Validar Token Obrigatorio
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/pessoas
+  body: none
+  auth: none
+}
+
+tests {
+  test("deve exigir token de autenticacao", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.have.property(
+      "error",
+      "cabeçalho de autorização ausente ou inválido",
+    );
+  });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Login Admin
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{adminUsername}}",
+    "password": "{{adminPassword}}"
+  }
+}
+
+tests {
+  test("deve autenticar admin com sucesso", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property("token");
+  });
+
+  const body = res.getBody();
+  bru.setVar("adminToken", body.token);
+}

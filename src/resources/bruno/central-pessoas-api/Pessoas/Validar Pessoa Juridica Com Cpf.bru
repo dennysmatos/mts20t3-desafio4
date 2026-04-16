@@ -1,0 +1,38 @@
+meta {
+  name: Validar Pessoa Juridica Com Cpf
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/pessoas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tipo": "juridica",
+    "nome": "{{pessoaJuridicaNome}}",
+    "cnpj": "{{pessoaJuridicaCnpj}}",
+    "cpf": "{{pessoaFisicaCpf}}"
+  }
+}
+
+tests {
+  test("deve recusar cpf para pessoa juridica", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property(
+      "error",
+      "cpf não deve ser informado para pessoa jurídica",
+    );
+  });
+}

@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Central Pessoas API",
-    "version": "0.1.0",
-    "description": "API para cadastro de pessoas físicas e jurídicas (admin via Bearer Token)"
+    "version": "0.2.0",
+    "description": "API para cadastro de pessoas físicas e jurídicas (admin via Bearer Token), com validação de payloads e documentação Swagger"
   },
   "servers": [{ "url": "http://localhost:3000" }],
   "components": {
@@ -17,6 +17,7 @@
     "schemas": {
       "Pessoa": {
         "type": "object",
+        "required": ["tipo", "nome"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "tipo": { "type": "string", "enum": ["fisica", "juridica"] },
@@ -97,7 +98,7 @@
             }
           },
           "400": {
-            "description": "Requisição inválida",
+            "description": "Requisição inválida ou payload inconsistente",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }

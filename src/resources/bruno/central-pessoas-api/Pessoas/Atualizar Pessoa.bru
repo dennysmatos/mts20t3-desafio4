@@ -1,0 +1,34 @@
+meta {
+  name: Atualizar Pessoa
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/pessoas/{{pessoaFisicaId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nome": "Joao Bruno Atualizado",
+    "email": "joao.bruno.atualizado@example.com"
+  }
+}
+
+tests {
+  test("deve atualizar a pessoa existente", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property("nome", "Joao Bruno Atualizado");
+    expect(res.getBody()).to.have.property("id", bru.getVar("pessoaFisicaId"));
+  });
+}

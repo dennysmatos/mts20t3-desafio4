@@ -1,0 +1,29 @@
+meta {
+  name: Login Admin Invalido
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{adminUsername}}",
+    "password": "senha-invalida"
+  }
+}
+
+tests {
+  test("deve rejeitar credenciais invalidas", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.have.property("error", "credenciais inválidas");
+  });
+}

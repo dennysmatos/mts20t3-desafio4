@@ -1,0 +1,22 @@
+meta {
+  name: Excluir Pessoa Inexistente
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/pessoas/id-inexistente
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("deve retornar 404 ao excluir pessoa inexistente", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody()).to.have.property("error", "não encontrado");
+  });
+}

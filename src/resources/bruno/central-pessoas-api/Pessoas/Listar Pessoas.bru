@@ -1,0 +1,22 @@
+meta {
+  name: Listar Pessoas
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/pessoas
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("deve listar pessoas cadastradas", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+  });
+}

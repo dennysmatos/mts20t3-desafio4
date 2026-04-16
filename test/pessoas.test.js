@@ -1,25 +1,26 @@
 const request = require("supertest");
 const { expect } = require("chai");
-const app = require("../src/index");
+const jwt = require("jsonwebtoken");
+const { buildTestApp } = require("./helpers/app");
+const { JWT_SECRET } = require("../src/config/auth");
 
 let token;
 let createdId;
 
 describe("API de Pessoas (apenas admin)", () => {
-  before(async () => {
+  let app;
+
+  beforeEach(async () => {
+    ({ app } = buildTestApp());
     const res = await request(app)
       .post("/auth/login")
       .send({ username: "admin", password: "admin123" });
     token = res.body.token;
+    createdId = undefined;
   });
 
-  it("recusa requisições sem token", async () => {
-    const res = await request(app).get("/pessoas");
-    expect(res.status).to.equal(401);
-  });
-
-  it("cria uma pessoa física", async () => {
-    const res = await request(app)
+  async function criarPessoa() {
+    const response = await request(app)
       .post("/pessoas")
       .set("Authorization", `Bearer ${token}`)
       .send({
@@ -28,12 +29,109 @@ describe("API de Pessoas (apenas admin)", () => {
         cpf: "123.456.789-00",
         email: "joao@example.com",
       });
+
+    createdId = response.body.id;
+    return response;
+  }
+
+  it("recusa requisições sem token", async () => {
+    const res = await request(app).get("/pessoas");
+    expect(res.status).to.equal(401);
+  });
+
+  it("cria uma pessoa física", async () => {
+    const res = await criarPessoa();
+
     expect(res.status).to.equal(201);
     expect(res.body).to.have.property("id");
-    createdId = res.body.id;
+  });
+
+  it("recusa pessoa física sem cpf", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        tipo: "fisica",
+        nome: "Joao",
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("cpf é obrigatório");
+  });
+
+  it("recusa pessoa física com cnpj informado", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        tipo: "fisica",
+        nome: "Joao",
+        cpf: "123.456.789-00",
+        cnpj: "12.345.678/0001-90",
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal(
+      "cnpj não deve ser informado para pessoa física",
+    );
+  });
+
+  it("recusa pessoa jurídica sem cnpj", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        tipo: "juridica",
+        nome: "Empresa X",
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("cnpj é obrigatório");
+  });
+
+  it("recusa pessoa jurídica com cpf informado", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        tipo: "juridica",
+        nome: "Empresa X",
+        cnpj: "12.345.678/0001-90",
+        cpf: "123.456.789-00",
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal(
+      "cpf não deve ser informado para pessoa jurídica",
+    );
+  });
+
+  it("recusa tipo de pessoa inválido", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        tipo: "alien",
+        nome: "Invalido",
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("tipo de pessoa inválido");
+  });
+
+  it("recusa corpo inválido", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send([]);
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("corpo da requisição inválido");
   });
 
   it("lista pessoas", async () => {
+    await criarPessoa();
+
     const res = await request(app)
       .get("/pessoas")
       .set("Authorization", `Bearer ${token}`);
@@ -43,6 +141,8 @@ describe("API de Pessoas (apenas admin)", () => {
   });
 
   it("retorna uma pessoa por id", async () => {
+    await criarPessoa();
+
     const res = await request(app)
       .get(`/pessoas/${createdId}`)
       .set("Authorization", `Bearer ${token}`);
@@ -51,6 +151,8 @@ describe("API de Pessoas (apenas admin)", () => {
   });
 
   it("atualiza pessoa", async () => {
+    await criarPessoa();
+
     const res = await request(app)
       .put(`/pessoas/${createdId}`)
       .set("Authorization", `Bearer ${token}`)
@@ -59,10 +161,53 @@ describe("API de Pessoas (apenas admin)", () => {
     expect(res.body).to.have.property("nome", "Joao Atualizado");
   });
 
+  it("retorna 404 ao atualizar pessoa inexistente", async () => {
+    const res = await request(app)
+      .put("/pessoas/inexistente")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ nome: "Nao Vai Atualizar" });
+
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.equal("não encontrado");
+  });
+
   it("remove pessoa", async () => {
+    await criarPessoa();
+
     const res = await request(app)
       .delete(`/pessoas/${createdId}`)
       .set("Authorization", `Bearer ${token}`);
     expect(res.status).to.equal(204);
+  });
+
+  it("retorna 404 ao remover pessoa inexistente", async () => {
+    const res = await request(app)
+      .delete("/pessoas/inexistente")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.equal("não encontrado");
+  });
+
+  it("retorna 403 para token sem perfil admin", async () => {
+    const nonAdminToken = jwt.sign(
+      { username: "guest", role: "viewer" },
+      JWT_SECRET,
+      { expiresIn: "2h" },
+    );
+
+    const res = await request(app)
+      .get("/pessoas")
+      .set("Authorization", `Bearer ${nonAdminToken}`);
+
+    expect(res.status).to.equal(403);
+  });
+
+  it("retorna 404 ao consultar pessoa inexistente", async () => {
+    const res = await request(app)
+      .get("/pessoas/inexistente")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).to.equal(404);
   });
 });

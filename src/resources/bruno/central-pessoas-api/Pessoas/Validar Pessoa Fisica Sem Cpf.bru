@@ -1,0 +1,33 @@
+meta {
+  name: Validar Pessoa Fisica Sem Cpf
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/pessoas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "tipo": "fisica",
+    "nome": "Pessoa Sem CPF"
+  }
+}
+
+tests {
+  test("deve recusar pessoa fisica sem cpf", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("error", "cpf é obrigatório");
+  });
+}

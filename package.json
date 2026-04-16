@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "mocha --exit"
+    "test": "node scripts/run-tests.js",
+    "test:unit": "mocha --exit \"test/unit/**/*.test.js\"",
+    "test:integration": "mocha --exit \"test/*.test.js\"",
+    "test:ci": "npm run test"
   },
   "keywords": [],
   "author": "",
