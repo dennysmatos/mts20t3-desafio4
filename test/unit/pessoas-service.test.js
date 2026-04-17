@@ -13,13 +13,13 @@ describe("PessoasService", () => {
     const result = service.create({
       tipo: "fisica",
       nome: "Carlos",
-      cpf: "123.456.789-00",
+      cpf: "529.982.247-25",
     });
 
     expect(result).to.include({
       tipo: "fisica",
       nome: "Carlos",
-      cpf: "123.456.789-00",
+      cpf: "529.982.247-25",
     });
     expect(result.id).to.be.a("string");
   });
@@ -28,7 +28,7 @@ describe("PessoasService", () => {
     const created = service.create({
       tipo: "juridica",
       nome: "Empresa Base",
-      cnpj: "12.345.678/0001-90",
+      cnpj: "04.252.011/0001-10",
     });
 
     const updated = service.update(created.id, {
@@ -37,10 +37,20 @@ describe("PessoasService", () => {
 
     expect(updated.id).to.equal(created.id);
     expect(updated.nome).to.equal("Empresa Atualizada");
-    expect(updated.cnpj).to.equal("12.345.678/0001-90");
+    expect(updated.cnpj).to.equal("04.252.011/0001-10");
   });
 
   it("lança erro ao buscar id inexistente", () => {
     expect(() => service.getById("missing")).to.throw("não encontrado");
+  });
+
+  it("rejeita criação com cpf inválido", () => {
+    expect(() =>
+      service.create({
+        tipo: "fisica",
+        nome: "Carlos",
+        cpf: "123.456.789-00",
+      }),
+    ).to.throw("cpf inválido");
   });
 });

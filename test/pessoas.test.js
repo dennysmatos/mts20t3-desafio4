@@ -26,7 +26,7 @@ describe("API de Pessoas (apenas admin)", () => {
       .send({
         tipo: "fisica",
         nome: "Joao",
-        cpf: "123.456.789-00",
+        cpf: "529.982.247-25",
         email: "joao@example.com",
       });
 
@@ -66,8 +66,8 @@ describe("API de Pessoas (apenas admin)", () => {
       .send({
         tipo: "fisica",
         nome: "Joao",
-        cpf: "123.456.789-00",
-        cnpj: "12.345.678/0001-90",
+        cpf: "529.982.247-25",
+        cnpj: "04.252.011/0001-10",
       });
 
     expect(res.status).to.equal(400);
@@ -96,14 +96,42 @@ describe("API de Pessoas (apenas admin)", () => {
       .send({
         tipo: "juridica",
         nome: "Empresa X",
-        cnpj: "12.345.678/0001-90",
-        cpf: "123.456.789-00",
+        cnpj: "04.252.011/0001-10",
+        cpf: "529.982.247-25",
       });
 
     expect(res.status).to.equal(400);
     expect(res.body.error).to.equal(
       "cpf não deve ser informado para pessoa jurídica",
     );
+  });
+
+  it("recusa pessoa física com cpf inválido", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        tipo: "fisica",
+        nome: "Joao",
+        cpf: "123.456.789-00",
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("cpf inválido");
+  });
+
+  it("recusa pessoa jurídica com cnpj inválido", async () => {
+    const res = await request(app)
+      .post("/pessoas")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        tipo: "juridica",
+        nome: "Empresa X",
+        cnpj: "12.345.678/0001-90",
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("cnpj inválido");
   });
 
   it("recusa tipo de pessoa inválido", async () => {

@@ -7,7 +7,7 @@ describe("Pessoa validator", () => {
       validatePessoaPayload({
         tipo: "fisica",
         nome: "Maria",
-        cpf: "123.456.789-00",
+        cpf: "529.982.247-25",
         email: "maria@example.com",
       }),
     ).to.not.throw();
@@ -17,9 +17,19 @@ describe("Pessoa validator", () => {
     expect(() =>
       validatePessoaPayload({
         tipo: "fisica",
-        cpf: "123.456.789-00",
+        cpf: "529.982.247-25",
       }),
     ).to.throw("nome é obrigatório");
+  });
+
+  it("rejeita cpf inválido", () => {
+    expect(() =>
+      validatePessoaPayload({
+        tipo: "fisica",
+        nome: "Maria",
+        cpf: "123.456.789-00",
+      }),
+    ).to.throw("cpf inválido");
   });
 
   it("rejeita pessoa jurídica sem cnpj", () => {
@@ -36,9 +46,19 @@ describe("Pessoa validator", () => {
       validatePessoaPayload({
         tipo: "juridica",
         nome: "Empresa X",
-        cnpj: "12.345.678/0001-90",
-        cpf: "123.456.789-00",
+        cnpj: "04.252.011/0001-10",
+        cpf: "529.982.247-25",
       }),
     ).to.throw("cpf não deve ser informado para pessoa jurídica");
+  });
+
+  it("rejeita cnpj inválido", () => {
+    expect(() =>
+      validatePessoaPayload({
+        tipo: "juridica",
+        nome: "Empresa X",
+        cnpj: "12.345.678/0001-90",
+      }),
+    ).to.throw("cnpj inválido");
   });
 });
