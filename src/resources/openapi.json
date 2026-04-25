@@ -1,254 +1,254 @@
 {
-  "openapi": "3.0.3",
-  "info": {
-    "title": "Central Pessoas API",
-    "version": "0.2.0",
-    "description": "API para cadastro de pessoas físicas e jurídicas (admin via Bearer Token), com validação de payloads e documentação Swagger"
-  },
-  "servers": [{ "url": "http://localhost:3000" }],
-  "components": {
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
-      }
-    },
-    "schemas": {
-      "Pessoa": {
-        "type": "object",
-        "required": ["tipo", "nome"],
-        "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "tipo": { "type": "string", "enum": ["fisica", "juridica"] },
-          "nome": { "type": "string" },
-          "cpf": { "type": "string" },
-          "cnpj": { "type": "string" },
-          "email": { "type": "string", "format": "email" },
-          "telefone": { "type": "string" }
-        }
+   "openapi": "3.0.3",
+   "info": {
+      "title": "Central Pessoas API",
+      "version": "0.2.0",
+      "description": "API para cadastro de pessoas físicas e jurídicas (admin via Bearer Token), com validação de payloads e documentação Swagger"
+   },
+   "servers": [{ "url": "http://localhost:3000" }],
+   "components": {
+      "securitySchemes": {
+         "bearerAuth": {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT"
+         }
       },
-      "Error": {
-        "type": "object",
-        "properties": { "error": { "type": "string" } }
+      "schemas": {
+         "Pessoa": {
+            "type": "object",
+            "required": ["tipo", "nome"],
+            "properties": {
+               "id": { "type": "string", "format": "uuid" },
+               "tipo": { "type": "string", "enum": ["fisica", "juridica"] },
+               "nome": { "type": "string" },
+               "cpf": { "type": "string" },
+               "cnpj": { "type": "string" },
+               "email": { "type": "string", "format": "email" },
+               "telefone": { "type": "string" }
+            }
+         },
+         "Error": {
+            "type": "object",
+            "properties": { "error": { "type": "string" } }
+         }
       }
-    }
-  },
-  "paths": {
-    "/auth/login": {
-      "post": {
-        "summary": "Autenticar admin",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "username": { "type": "string" },
-                  "password": { "type": "string" }
-                },
-                "required": ["username", "password"]
-              }
+   },
+   "paths": {
+      "/auth/login": {
+         "post": {
+            "summary": "Autenticar admin",
+            "requestBody": {
+               "required": true,
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "type": "object",
+                        "properties": {
+                           "username": { "type": "string" },
+                           "password": { "type": "string" }
+                        },
+                        "required": ["username", "password"]
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "description": "Token gerado",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": { "token": { "type": "string" } }
+                        }
+                     }
+                  }
+               },
+               "401": {
+                  "description": "Credenciais inválidas",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               }
             }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Token gerado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": { "token": { "type": "string" } }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Credenciais inválidas",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/pessoas": {
-      "post": {
-        "summary": "Criar pessoa",
-        "security": [{ "bearerAuth": [] }],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/Pessoa" }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Criado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Pessoa" }
-              }
-            }
-          },
-          "400": {
-            "description": "Requisição inválida ou payload inconsistente",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          },
-          "401": {
-            "description": "Não autorizado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          },
-          "403": {
-            "description": "Proibido (não é admin)",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          }
-        }
+         }
       },
-      "get": {
-        "summary": "Listar pessoas",
-        "security": [{ "bearerAuth": [] }],
-        "responses": {
-          "200": {
-            "description": "Lista de pessoas",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Pessoa" }
-                }
-              }
+      "/pessoas": {
+         "post": {
+            "summary": "Criar pessoa",
+            "security": [{ "bearerAuth": [] }],
+            "requestBody": {
+               "required": true,
+               "content": {
+                  "application/json": {
+                     "schema": { "$ref": "#/components/schemas/Pessoa" }
+                  }
+               }
+            },
+            "responses": {
+               "201": {
+                  "description": "Criado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Pessoa" }
+                     }
+                  }
+               },
+               "400": {
+                  "description": "Requisição inválida ou payload inconsistente",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               },
+               "401": {
+                  "description": "Não autorizado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               },
+               "403": {
+                  "description": "Proibido (não é admin)",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               }
             }
-          },
-          "401": {
-            "description": "Não autorizado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
+         },
+         "get": {
+            "summary": "Listar pessoas",
+            "security": [{ "bearerAuth": [] }],
+            "responses": {
+               "200": {
+                  "description": "Lista de pessoas",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "array",
+                           "items": { "$ref": "#/components/schemas/Pessoa" }
+                        }
+                     }
+                  }
+               },
+               "401": {
+                  "description": "Não autorizado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               }
             }
-          }
-        }
-      }
-    },
-    "/pessoas/{id}": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": { "type": "string" }
-        }
-      ],
-      "get": {
-        "summary": "Obter pessoa por id",
-        "security": [{ "bearerAuth": [] }],
-        "responses": {
-          "200": {
-            "description": "Pessoa",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Pessoa" }
-              }
-            }
-          },
-          "401": {
-            "description": "Não autorizado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          },
-          "404": {
-            "description": "Não encontrado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          }
-        }
+         }
       },
-      "put": {
-        "summary": "Atualizar pessoa",
-        "security": [{ "bearerAuth": [] }],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/Pessoa" }
+      "/pessoas/{id}": {
+         "parameters": [
+            {
+               "name": "id",
+               "in": "path",
+               "required": true,
+               "schema": { "type": "string" }
             }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Atualizado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Pessoa" }
-              }
+         ],
+         "get": {
+            "summary": "Obter pessoa por id",
+            "security": [{ "bearerAuth": [] }],
+            "responses": {
+               "200": {
+                  "description": "Pessoa",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Pessoa" }
+                     }
+                  }
+               },
+               "401": {
+                  "description": "Não autorizado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               },
+               "404": {
+                  "description": "Não encontrado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               }
             }
-          },
-          "401": {
-            "description": "Não autorizado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
+         },
+         "put": {
+            "summary": "Atualizar pessoa",
+            "security": [{ "bearerAuth": [] }],
+            "requestBody": {
+               "required": true,
+               "content": {
+                  "application/json": {
+                     "schema": { "$ref": "#/components/schemas/Pessoa" }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "description": "Atualizado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Pessoa" }
+                     }
+                  }
+               },
+               "401": {
+                  "description": "Não autorizado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               },
+               "404": {
+                  "description": "Não encontrado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               }
             }
-          },
-          "404": {
-            "description": "Não encontrado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
+         },
+         "delete": {
+            "summary": "Excluir pessoa",
+            "security": [{ "bearerAuth": [] }],
+            "responses": {
+               "204": { "description": "Excluído" },
+               "401": {
+                  "description": "Não autorizado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               },
+               "404": {
+                  "description": "Não encontrado",
+                  "content": {
+                     "application/json": {
+                        "schema": { "$ref": "#/components/schemas/Error" }
+                     }
+                  }
+               }
             }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Excluir pessoa",
-        "security": [{ "bearerAuth": [] }],
-        "responses": {
-          "204": { "description": "Excluído" },
-          "401": {
-            "description": "Não autorizado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          },
-          "404": {
-            "description": "Não encontrado",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
-              }
-            }
-          }
-        }
+         }
       }
-    }
-  }
+   }
 }

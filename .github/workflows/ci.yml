@@ -1,27 +1,46 @@
+# Nome do fluxo de trabalho (Workflow) que aparecerá na aba 'Actions' do GitHub.
 name: CI
 
+# Define os gatilhos (eventos) que disparam a execução deste workflow.
 on:
-  push:
-    branches:
-      - "**"
-  pull_request:
+   # Dispara sempre que houver um 'push' (envio de código).
+   push:
+      # O padrão '**' indica que o teste rodará em qualquer branch que receba novos commits.
+      branches:
+         - '**'
+   # Dispara sempre que um Pull Request for aberto ou atualizado.
+   pull_request:
 
+# Lista de tarefas (jobs) que serão executadas em paralelo por padrão.
 jobs:
-  test:
-    runs-on: ubuntu-latest
+   # Identificador do job focado em testes.
+   test:
+      # Define o sistema operacional da máquina virtual (runner) onde o código rodará.
+      # 'ubuntu-latest' é uma máquina Linux limpa provida pelo GitHub.
+      runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # Sequência de comandos ou ações que compõem o job.
+      steps:
+         # Passo 1: Baixa o código do repositório para dentro da máquina virtual.
+         # 'uses' indica o uso de uma Action pronta da comunidade ou do GitHub.
+         - name: Checkout
+           uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
+         # Passo 2: Instala e configura o ambiente de execução do Node.js.
+         - name: Setup Node.js
+           uses: actions/setup-node@v4
+           with:
+              # Define a versão específica do Node.js para garantir consistência.
+              node-version: 20
+              # Ativa o cache do npm para acelerar as próximas execuções do workflow.
+              cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+         # Passo 3: Instala as dependências do projeto listadas no package-lock.json.
+         # 'npm ci' (Clean Install) é preferível em ambientes de CI por ser mais rápido e rigoroso que o 'npm install'.
+         - name: Install dependencies
+           run: npm ci
 
-      - name: Run automated tests
-        run: npm run test:ci
+         # Passo 4: Executa o script de teste definido no seu arquivo package.json.
+         # Este comando deve rodar os testes unitários ou de integração e retornar erro caso algum falhe.
+         - name: Run automated tests
+           run: npm run test:ci
